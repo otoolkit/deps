@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "status": "skeleton",
+  "updated": "2026-12-22",
+  "note": "骨架阶段仅登记待锁定组件；首次构建前必须填入确切版本、上游源码/发布包 URL 与 sha256，并将 status 改为 locked。",
+  "components": {
+    "base": {
+      "status": "unpinned",
+      "items": [
+        {
+          "name": "jq",
+          "source": "https://github.com/jqlang/jq",
+          "version": null,
+          "license": "MIT"
+        },
+        {
+          "name": "curl",
+          "source": "https://curl.se/download/",
+          "version": null,
+          "license": "curl"
+        },
+        {
+          "name": "openssl",
+          "source": "https://github.com/openssl/openssl",
+          "version": null,
+          "license": "Apache-2.0"
+        },
+        {
+          "name": "zstd",
+          "source": "https://github.com/facebook/zstd",
+          "version": null,
+          "license": "BSD-3-Clause"
+        },
+        {
+          "name": "xz",
+          "source": "https://github.com/tukaani-project/xz",
+          "version": null,
+          "license": "0BSD"
+        },
+        {
+          "name": "unzip",
+          "source": "https://infozip.sourceforge.net/",
+          "version": null,
+          "license": "Info-ZIP"
+        }
+      ]
+    },
+    "mysql": {
+      "status": "unpinned",
+      "items": [
+        {
+          "name": "mysql-client",
+          "source": "https://dev.mysql.com/downloads/",
+          "version": null,
+          "license": "GPL-2.0-with-FOSS-exception",
+          "candidate": "MySQL 8.0 LTS 客户端（待评估 MariaDB 兼容变体）"
+        }
+      ]
+    },
+    "redis": {
+      "status": "unpinned",
+      "items": [
+        {
+          "name": "valkey",
+          "source": "https://github.com/valkey-io/valkey",
+          "version": null,
+          "license": "BSD-3-Clause",
+          "note": "提供 redis-cli 兼容包装入口"
+        }
+      ]
+    },
+    "pgsql": {
+      "status": "unpinned",
+      "items": [
+        {
+          "name": "postgresql",
+          "source": "https://www.postgresql.org/ftp/source/",
+          "version": null,
+          "license": "PostgreSQL"
+        }
+      ]
+    },
+    "k8s": {
+      "status": "unpinned",
+      "items": [
+        {
+          "name": "kubectl",
+          "source": "https://github.com/kubernetes/kubernetes",
+          "version": null,
+          "license": "Apache-2.0"
+        }
+      ]
+    },
+    "etcd": {
+      "status": "unpinned",
+      "items": [
+        {
+          "name": "etcd",
+          "source": "https://github.com/etcd-io/etcd",
+          "version": null,
+          "license": "Apache-2.0"
+        }
+      ]
+    },
+    "prometheus": {
+      "status": "unpinned",
+      "items": [
+        {
+          "name": "prometheus",
+          "source": "https://github.com/prometheus/prometheus",
+          "version": null,
+          "license": "Apache-2.0",
+          "note": "仅提取 promtool"
+        }
+      ]
+    },
+    "nginx": {
+      "status": "unpinned",
+      "optional": true,
+      "items": [
+        {
+          "name": "nginx",
+          "source": "https://nginx.org/en/download.html",
+          "version": null,
+          "license": "BSD-2-Clause"
+        }
+      ]
+    },
+    "clickhouse": {
+      "status": "planned",
+      "items": [
+        {
+          "name": "clickhouse",
+          "source": "https://github.com/ClickHouse/ClickHouse",
+          "version": null,
+          "license": "Apache-2.0"
+        }
+      ]
+    },
+    "mongodb": {
+      "status": "planned",
+      "items": [
+        {
+          "name": "mongodb-tools",
+          "source": "https://www.mongodb.com/try/download/tools",
+          "version": null,
+          "license": "待确认"
+        }
+      ]
+    }
+  }
+}

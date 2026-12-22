@@ -1,0 +1,232 @@
+{
+  "schema": 1,
+  "name": "otoolkit-deps",
+  "description": "OToolkit 家族统一离线第三方依赖清单",
+  "components": [
+    {
+      "id": "base",
+      "name": "基础公共依赖",
+      "status": "active",
+      "optional": false,
+      "description": "所有工具箱可用的最小公共工具集",
+      "binaries": [
+        "jq",
+        "curl",
+        "openssl",
+        "tar",
+        "gzip",
+        "xz",
+        "zstd",
+        "unzip"
+      ],
+      "licenses": [
+        "MIT",
+        "curl",
+        "Apache-2.0",
+        "BSD-3-Clause",
+        "0BSD",
+        "Info-ZIP"
+      ],
+      "notes": "CA 证书束随包提供；具体版本在首次构建前写入 versions.lock.json"
+    },
+    {
+      "id": "mysql",
+      "name": "MySQL 客户端",
+      "status": "active",
+      "optional": false,
+      "description": "MySQL / MariaDB 工具箱所需客户端",
+      "binaries": [
+        "mysql",
+        "mysqldump",
+        "mysqladmin"
+      ],
+      "licenses": [
+        "GPL-2.0-with-FOSS-exception"
+      ],
+      "notes": "再分发前复核 MySQL 客户端 FOSS exception；评估 MariaDB 客户端兼容变体"
+    },
+    {
+      "id": "redis",
+      "name": "Redis 客户端",
+      "status": "active",
+      "optional": false,
+      "description": "Redis / Valkey 工具箱所需客户端",
+      "binaries": [
+        "valkey-cli",
+        "redis-cli"
+      ],
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "notes": "默认使用 Valkey 客户端（BSD-3-Clause），通过 wrapper 提供 redis-cli 兼容入口；Redis 上游新产品许可证需逐版本复核"
+    },
+    {
+      "id": "pgsql",
+      "name": "PostgreSQL 客户端",
+      "status": "active",
+      "optional": false,
+      "description": "PostgreSQL 工具箱所需客户端工具",
+      "binaries": [
+        "psql",
+        "pg_dump",
+        "pg_restore",
+        "pg_basebackup"
+      ],
+      "licenses": [
+        "PostgreSQL"
+      ],
+      "notes": "构建时关闭 readline 依赖或随包提供所需库"
+    },
+    {
+      "id": "k8s",
+      "name": "Kubernetes 客户端",
+      "status": "active",
+      "optional": false,
+      "description": "Kubernetes 工具箱所需客户端",
+      "binaries": [
+        "kubectl"
+      ],
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "notes": "版本需与目标集群版本范围在 MANIFEST 中标注"
+    },
+    {
+      "id": "etcd",
+      "name": "etcd 客户端",
+      "status": "active",
+      "optional": false,
+      "description": "etcdctl 客户端（K8s 备份与 etcd 工具箱共用）",
+      "binaries": [
+        "etcdctl"
+      ],
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "prometheus",
+      "name": "Prometheus 工具",
+      "status": "active",
+      "optional": false,
+      "description": "Prometheus 配置/规则校验工具",
+      "binaries": [
+        "promtool"
+      ],
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "notes": "与 Prometheus 上游版本对齐"
+    },
+    {
+      "id": "nginx",
+      "name": "Nginx 便携版（可选）",
+      "status": "optional",
+      "optional": true,
+      "description": "仅用于没有系统 nginx 时的配置校验场景",
+      "binaries": [
+        "nginx"
+      ],
+      "licenses": [
+        "BSD-2-Clause"
+      ],
+      "notes": "默认不打包，OpenResty 暂不纳入；模块与配置路径兼容性需单独验证"
+    },
+    {
+      "id": "clickhouse",
+      "name": "ClickHouse 客户端",
+      "status": "planned",
+      "optional": false,
+      "description": "ClickHouse 工具箱所需客户端",
+      "binaries": [
+        "clickhouse-client"
+      ],
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "notes": "规划中，体积较大需单独评估"
+    },
+    {
+      "id": "mongodb",
+      "name": "MongoDB 工具",
+      "status": "planned",
+      "optional": false,
+      "description": "MongoDB 工具箱所需客户端工具",
+      "binaries": [
+        "mongosh",
+        "mongodump",
+        "mongorestore"
+      ],
+      "licenses": [
+        "待确认"
+      ],
+      "notes": "规划中，再分发许可证需先确认"
+    }
+  ],
+  "toolboxes": {
+    "linux": [
+      "base"
+    ],
+    "k8s": [
+      "base",
+      "k8s",
+      "etcd"
+    ],
+    "vm": [
+      "base"
+    ],
+    "img": [
+      "base"
+    ],
+    "mysql": [
+      "base",
+      "mysql"
+    ],
+    "redis": [
+      "base",
+      "redis"
+    ],
+    "nginx": [
+      "base"
+    ],
+    "pgsql": [
+      "base",
+      "pgsql"
+    ],
+    "prometheus": [
+      "base",
+      "prometheus"
+    ],
+    "grafana": [
+      "base"
+    ],
+    "mongodb": [
+      "base",
+      "mongodb"
+    ],
+    "clickhouse": [
+      "base",
+      "clickhouse"
+    ],
+    "etcd": [
+      "base",
+      "etcd"
+    ]
+  },
+  "bundles": {
+    "base": [
+      "base"
+    ],
+    "full": [
+      "base",
+      "mysql",
+      "redis",
+      "pgsql",
+      "k8s",
+      "etcd",
+      "prometheus",
+      "nginx"
+    ]
+  }
+}

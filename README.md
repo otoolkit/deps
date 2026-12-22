@@ -1,0 +1,112 @@
+# OToolkit Deps
+
+OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一版本、可校验、可离线携带的第三方 CLI 与运行库，目标支持 **Linux 双架构（amd64 / arm64）**。
+
+> 当前版本 **0.1.0（骨架）**：已建立组件清单、版本锁定清单、兼容矩阵、打包/校验工具和 CI 骨架；
+> 真实依赖二进制与组件构建配方将在后续阶段实现，本阶段不发布正式依赖包。
+
+## 为什么单独建仓库
+
+- 各 toolbox 仓库只保留接入逻辑，不把二进制提交进各自的 git 历史。
+- 统一管理版本、校验和、许可证与安全更新，避免每个工具箱各自下载/编译一套。
+- 离线交付时只需携带一个 `deps` 压缩包，即可补齐 `jq`、`mysql` 客户端、`redis-cli`、`psql` 等工具。
+
+## 非目标
+
+不打包依赖宿主机服务或内核能力的工具：`virsh`、`qemu-img`、`docker`、`podman`、`systemctl`、`ss`、`smartctl` 等仍由宿主机提供。
+也不包含 `shellkit`（由各工具箱随仓库自带）。
+
+## 仓库结构
+
+    manifest/
+      components.json     组件清单：组件内容、二进制、许可证、与工具箱的映射
+      versions.lock.json  版本锁定清单（骨架阶段未锁定具体版本）
+      compatibility.json  架构、glibc 基线、目标发行版矩阵
+    scripts/
+      validate.sh         清单校验统一入口
+      validate_manifest.py 清单一致性校验
+      build.sh            构建入口（按组件调度 scripts/build/<component>.sh）
+      package.sh          将装配好的 bundle 目录打成 tar.gz 并生成 SHA256SUMS
+      verify.sh           校验依赖包（校验和、MANIFEST、二进制、许可证目录）
+      lib.sh              公共 Bash 函数
+    docs/
+      integration.md      与各 toolbox / ShellKit 的接入约定
+    licenses/
+      README.md           许可证策略与组件许可矩阵
+    tests/
+      test_tooling.sh     工具链自测
+    .github/workflows/
+      ci.yml              清单与脚本检查
+      release.yml         双架构发布流水线骨架
+
+## 组件清单
+
+| 组件 | 状态 | 二进制 | 覆盖工具箱 |
+|---|---|---|---|
+| `base` | active | jq、curl、openssl、tar、gzip、xz、zstd、unzip | 全部工具箱 |
+| `mysql` | active | mysql、mysqldump、mysqladmin | mysql |
+| `redis` | active | valkey-cli（默认）+ redis-cli 兼容入口 | redis |
+| `pgsql` | active | psql、pg_dump、pg_restore、pg_basebackup | pgsql |
+| `k8s` | active | kubectl | k8s |
+| `etcd` | active | etcdctl | k8s、etcd |
+| `prometheus` | active | promtool | prometheus |
+| `nginx` | optional | nginx（仅配置校验场景） | nginx（可选） |
+| `clickhouse` | planned | clickhouse-client | clickhouse |
+| `mongodb` | planned | mongosh、mongodump、mongorestore | mongodb |
+
+完整数据见 [manifest/components.json](manifest/components.json)。
+
+## 双架构与兼容基线
+
+- 架构：`amd64`（x86_64）与 `arm64`（aarch64），仅限 Linux。
+- glibc 主基线：`glibc >= 2.28`（覆盖 Ubuntu 20.04+、Debian 11+、Kylin V10、UOS、openEuler 等）。
+- CentOS 7（glibc 2.17）作为 `planned` 兼容轨，按组件采用静态构建或单独打包。
+- macOS 不纳入依赖包，只作为开发环境。
+
+详见 [manifest/compatibility.json](manifest/compatibility.json)。
+
+## 产物约定
+
+    otoolkit-deps-v<ver>-linux-amd64.tar.gz
+    otoolkit-deps-v<ver>-linux-arm64.tar.gz
+    deps-<component>-v<ver>-linux-amd64.tar.gz
+    deps-<component>-v<ver>-linux-arm64.tar.gz
+    SHA256SUMS
+
+单个 bundle 解压后结构：
+
+    otoolkit-deps-v<ver>-linux-<arch>/
+    ├── bin/
+    ├── lib/
+    ├── share/ca-certificates/cacert.pem
+    ├── licenses/
+    ├── MANIFEST.json
+    └── SHA256SUMS
+
+## 工具用法
+
+依赖仓库自身的工具需要 `bash`、`python3`、`tar` 与 sha256 工具（`sha256sum` 或 `shasum`）。
+
+    # 校验组件/版本/兼容清单一致性
+    bash scripts/validate.sh
+
+    # 运行工具链自测
+    bash tests/test_tooling.sh
+
+    # 查看构建入口帮助（组件构建配方尚未实现）
+    bash scripts/build.sh --help
+
+    # 验证一个已装配好的 bundle
+    bash scripts/verify.sh /path/to/otoolkit-deps-v1.0.0-linux-amd64
+
+## 接入约定与许可证
+
+- 工具箱接入方式见 [docs/integration.md](docs/integration.md)。
+- 各组件许可证与再分发注意事项见 [licenses/README.md](licenses/README.md)。
+
+## 路线
+
+1. **骨架（当前）**：清单、兼容矩阵、工具脚本、CI 骨架。
+2. **首版**：锁定版本与源码校验和，实现 `base` / `mysql` / `redis` / `pgsql` 双架构构建与离线容器冒烟测试。
+3. **扩展**：`k8s`、`etcd`、`prometheus`、可选 `nginx`；接入 ShellKit / toolbox。
+4. **计划组件**：`clickhouse`、`mongodb`，以及 SBOM 与自动更新检查。

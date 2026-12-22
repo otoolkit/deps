@@ -1,0 +1,45 @@
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      components:
+        description: "组件列表，逗号分隔或 all"
+        required: false
+        default: "all"
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-22.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build deps bundle
+        env:
+          ARCH: ${{ matrix.arch }}
+          COMPONENTS: ${{ github.event.inputs.components || 'all' }}
+        run: bash scripts/build.sh --arch "${ARCH}" --components "${COMPONENTS}" --output dist
+      - name: Verify artifacts
+        run: |
+          for f in dist/*.tar.gz; do
+            [ -f "$f" ] || continue
+            bash scripts/verify.sh "$f"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deps-linux-${{ matrix.arch }}
+          path: |
+            dist/*.tar.gz
+            dist/*.sha256
