@@ -80,6 +80,11 @@ bash "$ROOT/scripts/build.sh" --list >/dev/null || fail "build.sh --list"
 [ "$(python3 "$ROOT/scripts/lock_get.py" redis arm64 version)" = "9.2.2" ] || fail "lock_get.py redis version"
 [ "$(python3 "$ROOT/scripts/lock_get.py" redis amd64 file)" = "valkey-9.2.2.tar.gz" ] || fail "lock_get.py redis file"
 [ "$(python3 "$ROOT/scripts/lock_get.py" redis arm64 sha256)" = "3f9c5968701a17f16497f77396e2d1ea658c65533a455a0584d7d93fb6c072c8" ] || fail "lock_get.py redis sha256"
+[ "$(python3 "$ROOT/scripts/lock_get.py" base amd64 file jq)" = "jq-linux-amd64" ] || fail "lock_get.py base jq file"
+[ "$(python3 "$ROOT/scripts/lock_get.py" base arm64 version zstd)" = "1.6.0" ] || fail "lock_get.py base zstd version"
+[ "$(python3 "$ROOT/scripts/lock_get.py" base amd64 sha256 openssl)" = "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03" ] || fail "lock_get.py base openssl sha256"
+[ "$(python3 "$ROOT/scripts/lock_get.py" mysql arm64 sha256)" = "6531bb50f64c986a2abdab6b647cbd553e8740b3e5d3867f5415e33568879fc9" ] || fail "lock_get.py mysql sha256"
+[ "$(python3 "$ROOT/scripts/lock_get.py" nginx amd64 version nginx)" = "1.30.9" ] || fail "lock_get.py nginx version"
 
 # make_manifest.py: 用模拟 stage 生成 MANIFEST
 S="$TMP/stage"

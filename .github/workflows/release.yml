@@ -26,6 +26,11 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            build-essential libpcre2-dev zlib1g-dev libssl-dev xz-utils ca-certificates
       - name: Build deps bundle
         env:
           ARCH: ${{ matrix.arch }}

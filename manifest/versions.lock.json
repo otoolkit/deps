@@ -2,58 +2,188 @@
   "schema": 1,
   "status": "partial",
   "updated": "2026-12-22",
-  "note": "已锁定 helm v3.22.2、k8s kubectl v1.38.0、etcd etcdctl v3.7.5、prometheus promtool v3.17.0、pgsql PostgreSQL 19.0、redis Valkey 9.2.2；base/mysql/nginx 仍为 unpinned 占位，首次构建前必须填入确切版本、上游 URL 与 sha256。",
+  "note": "active 组件与可选 helm/nginx 均已锁定版本、上游 URL 与 sha256；仅规划中的 clickhouse/mongodb 仍为 unpinned 占位。",
   "components": {
     "base": {
-      "status": "unpinned",
+      "status": "locked",
+      "version": "2026.12",
       "items": [
         {
           "name": "jq",
           "source": "https://github.com/jqlang/jq",
-          "version": null,
-          "license": "MIT"
+          "version": "1.8.2",
+          "license": "MIT",
+          "note": "官方静态 Linux 二进制",
+          "archives": {
+            "amd64": {
+              "file": "jq-linux-amd64",
+              "url": "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-amd64",
+              "sha256": "b1c22172dd303f3be49e935aa56aa48a8b7a46e0bc838b4997d3bb451495870f"
+            },
+            "arm64": {
+              "file": "jq-linux-arm64",
+              "url": "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-arm64",
+              "sha256": "8b85c817833814ddca00a144c33705546355afccf0cf39b188f3cdb48b852309"
+            }
+          }
         },
         {
           "name": "curl",
           "source": "https://curl.se/download/",
-          "version": null,
-          "license": "curl"
+          "version": "8.24.0",
+          "license": "curl",
+          "note": "官方源码包，在 Linux 构建机静态链接随包 OpenSSL 编译",
+          "archives": {
+            "amd64": {
+              "file": "curl-8.24.0.tar.gz",
+              "url": "https://curl.se/download/curl-8.24.0.tar.gz",
+              "sha256": "879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4"
+            },
+            "arm64": {
+              "file": "curl-8.24.0.tar.gz",
+              "url": "https://curl.se/download/curl-8.24.0.tar.gz",
+              "sha256": "879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4"
+            }
+          }
         },
         {
           "name": "openssl",
           "source": "https://github.com/openssl/openssl",
-          "version": null,
-          "license": "Apache-2.0"
+          "version": "3.5.10",
+          "license": "Apache-2.0",
+          "note": "OpenSSL 3.5 LTS 源码包，静态编译供 openssl CLI 与 curl 使用",
+          "archives": {
+            "amd64": {
+              "file": "openssl-3.5.10.tar.gz",
+              "url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz",
+              "sha256": "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03"
+            },
+            "arm64": {
+              "file": "openssl-3.5.10.tar.gz",
+              "url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz",
+              "sha256": "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03"
+            }
+          }
         },
         {
-          "name": "zstd",
-          "source": "https://github.com/facebook/zstd",
-          "version": null,
-          "license": "BSD-3-Clause"
+          "name": "tar",
+          "source": "https://ftp.gnu.org/gnu/tar/",
+          "version": "1.35",
+          "license": "GPL-3.0-or-later",
+          "note": "GNU tar 源码包",
+          "archives": {
+            "amd64": {
+              "file": "tar-1.35.tar.xz",
+              "url": "https://ftp.gnu.org/gnu/tar/tar-1.35.tar.xz",
+              "sha256": "4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16"
+            },
+            "arm64": {
+              "file": "tar-1.35.tar.xz",
+              "url": "https://ftp.gnu.org/gnu/tar/tar-1.35.tar.xz",
+              "sha256": "4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16"
+            }
+          }
+        },
+        {
+          "name": "gzip",
+          "source": "https://ftp.gnu.org/gnu/gzip/",
+          "version": "1.15",
+          "license": "GPL-3.0-or-later",
+          "note": "GNU gzip 源码包",
+          "archives": {
+            "amd64": {
+              "file": "gzip-1.15.tar.xz",
+              "url": "https://ftp.gnu.org/gnu/gzip/gzip-1.15.tar.xz",
+              "sha256": "9aa0cc780dec156b8282844833b342ab7cb08c25d2cd9a1869cdd0df31deff48"
+            },
+            "arm64": {
+              "file": "gzip-1.15.tar.xz",
+              "url": "https://ftp.gnu.org/gnu/gzip/gzip-1.15.tar.xz",
+              "sha256": "9aa0cc780dec156b8282844833b342ab7cb08c25d2cd9a1869cdd0df31deff48"
+            }
+          }
         },
         {
           "name": "xz",
           "source": "https://github.com/tukaani-project/xz",
-          "version": null,
-          "license": "0BSD"
+          "version": "5.8.5",
+          "license": "0BSD",
+          "note": "XZ Utils 源码包",
+          "archives": {
+            "amd64": {
+              "file": "xz-5.8.5.tar.xz",
+              "url": "https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.xz",
+              "sha256": "753b33d20371fc0765e202763ef7771000b255fcb0b73951cf8c2baa86be47d2"
+            },
+            "arm64": {
+              "file": "xz-5.8.5.tar.xz",
+              "url": "https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.xz",
+              "sha256": "753b33d20371fc0765e202763ef7771000b255fcb0b73951cf8c2baa86be47d2"
+            }
+          }
+        },
+        {
+          "name": "zstd",
+          "source": "https://github.com/facebook/zstd",
+          "version": "1.6.0",
+          "license": "BSD-3-Clause",
+          "note": "Zstandard 源码包",
+          "archives": {
+            "amd64": {
+              "file": "zstd-1.6.0.tar.gz",
+              "url": "https://github.com/facebook/zstd/releases/download/v1.6.0/zstd-1.6.0.tar.gz",
+              "sha256": "2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8"
+            },
+            "arm64": {
+              "file": "zstd-1.6.0.tar.gz",
+              "url": "https://github.com/facebook/zstd/releases/download/v1.6.0/zstd-1.6.0.tar.gz",
+              "sha256": "2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8"
+            }
+          }
         },
         {
           "name": "unzip",
           "source": "https://infozip.sourceforge.net/",
-          "version": null,
-          "license": "Info-ZIP"
+          "version": "6.0",
+          "license": "Info-ZIP",
+          "note": "Debian 归档的 Info-ZIP unzip 6.0 源码包",
+          "archives": {
+            "amd64": {
+              "file": "unzip_6.0.orig.tar.gz",
+              "url": "https://deb.debian.org/debian/pool/main/u/unzip/unzip_6.0.orig.tar.gz",
+              "sha256": "036d96991646d0449ed0aa952e4fbe21b476ce994abc276e49d30e686708bd37"
+            },
+            "arm64": {
+              "file": "unzip_6.0.orig.tar.gz",
+              "url": "https://deb.debian.org/debian/pool/main/u/unzip/unzip_6.0.orig.tar.gz",
+              "sha256": "036d96991646d0449ed0aa952e4fbe21b476ce994abc276e49d30e686708bd37"
+            }
+          }
         }
       ]
     },
     "mysql": {
-      "status": "unpinned",
+      "status": "locked",
+      "version": "8.4.13",
       "items": [
         {
           "name": "mysql-client",
           "source": "https://dev.mysql.com/downloads/",
-          "version": null,
+          "version": "8.4.13",
           "license": "GPL-2.0-with-FOSS-exception",
-          "candidate": "MySQL 8.0 LTS 客户端（待评估 MariaDB 兼容变体）"
+          "note": "官方 MySQL 8.4 LTS Generic Linux（glibc2.28）tarball，仅提取 mysql/mysqldump/mysqladmin 与 lib/private",
+          "archives": {
+            "amd64": {
+              "file": "mysql-8.4.13-linux-glibc2.28-x86_64.tar.xz",
+              "url": "https://cdn.mysql.com/Downloads/MySQL-8.4/mysql-8.4.13-linux-glibc2.28-x86_64.tar.xz",
+              "sha256": "e32f82598aef1384d2bbb8e57a1c684f9b7734409ae8028b363fb913e56b8e92"
+            },
+            "arm64": {
+              "file": "mysql-8.4.13-linux-glibc2.28-aarch64.tar.xz",
+              "url": "https://cdn.mysql.com/Downloads/MySQL-8.4/mysql-8.4.13-linux-glibc2.28-aarch64.tar.xz",
+              "sha256": "6531bb50f64c986a2abdab6b647cbd553e8740b3e5d3867f5415e33568879fc9"
+            }
+          }
         }
       ]
     },
@@ -183,14 +313,28 @@
       ]
     },
     "nginx": {
-      "status": "unpinned",
+      "status": "locked",
       "optional": true,
+      "version": "1.30.9",
       "items": [
         {
           "name": "nginx",
-          "source": "https://nginx.org/en/download.html",
-          "version": null,
-          "license": "BSD-2-Clause"
+          "source": "https://nginx.org/download/",
+          "version": "1.30.9",
+          "license": "BSD-2-Clause",
+          "note": "官方源码包，在 Linux 构建机编译（需 pcre2/zlib/openssl 开发库）",
+          "archives": {
+            "amd64": {
+              "file": "nginx-1.30.9.tar.gz",
+              "url": "https://nginx.org/download/nginx-1.30.9.tar.gz",
+              "sha256": "ac9d2bdee6da1f98e12eedf25775048dab2ca2253a4979f54f0402eaaf414039"
+            },
+            "arm64": {
+              "file": "nginx-1.30.9.tar.gz",
+              "url": "https://nginx.org/download/nginx-1.30.9.tar.gz",
+              "sha256": "ac9d2bdee6da1f98e12eedf25775048dab2ca2253a4979f54f0402eaaf414039"
+            }
+          }
         }
       ]
     },
