@@ -59,7 +59,7 @@ curl -fsSL --retry 3 --connect-timeout 15 -o "$DEPS_STAGE/licenses/base-jq-COPYI
 # zstd
 __zstd="$(dl_item zstd)"
 __src="$(extract_src "$__zstd" 'zstd-*')"
-make -C "$__src" -s -j"$JOBS" zstd
+make -C "$__src" -s -j"$JOBS"
 [ -f "$__src/programs/zstd" ] || die "zstd 构建产物缺失"
 cp "$__src/programs/zstd" "$DEPS_STAGE/bin/zstd"
 chmod 755 "$DEPS_STAGE/bin/zstd"
