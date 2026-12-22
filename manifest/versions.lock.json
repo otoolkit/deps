@@ -147,6 +147,19 @@
           "license": "待确认"
         }
       ]
+    },
+    "helm": {
+      "status": "unpinned",
+      "optional": true,
+      "items": [
+        {
+          "name": "helm",
+          "source": "https://github.com/helm/helm/releases",
+          "version": null,
+          "license": "Apache-2.0",
+          "note": "官方双架构发布包（linux-amd64 / linux-arm64），静态 Go 二进制；锁定版本前校验官方 sha256/PGP"
+        }
+      ]
     }
   }
 }

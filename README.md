@@ -48,6 +48,7 @@ OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一�
 | `redis` | active | valkey-cli（默认）+ redis-cli 兼容入口 | redis |
 | `pgsql` | active | psql、pg_dump、pg_restore、pg_basebackup | pgsql |
 | `k8s` | active | kubectl | k8s |
+| `helm` | optional | helm（仅需要 Helm 发布管理时） | k8s（可选） |
 | `etcd` | active | etcdctl | k8s、etcd |
 | `prometheus` | active | promtool | prometheus |
 | `nginx` | optional | nginx（仅配置校验场景） | nginx（可选） |
@@ -55,6 +56,15 @@ OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一�
 | `mongodb` | planned | mongosh、mongodump、mongorestore | mongodb |
 
 完整数据见 [manifest/components.json](manifest/components.json)。
+
+## Helm 组件说明
+
+- **定位**：Helm 是可选组件，当前 `k8stoolbox` 的代码与命令还没有直接使用 helm，因此不进入 `base` / `k8s` 默认组合；需要时显式选择 `helm` 组件。
+- **二进制**：官方 Linux 发布包提供 `amd64` 与 `arm64`；Helm 是 Go 静态二进制，通常不依赖额外共享库，仍按统一流程校验 sha256、架构与许可证。
+- **kubeconfig**：Helm 需要可用的 `KUBECONFIG` 或 `~/.kube/config`，这部分属于集群接入信息，不随依赖包分发，由现场配置或已有 kubeconfig 提供。
+- **离线 chart**：Helm CLI 本身不含 chart；离线环境还需要把 chart 包（`.tgz`）或 chart 仓库（`helm repo index` / OCI 镜像）作为单独的 chart 资产包提供，建议由交付工程或独立的 chart 资产清单管理，不混入 `deps` 二进制包。
+- **插件**：默认不打包 plugins（如 helm-diff、helm-secrets 等）；如确有需要，按插件单独锁定版本、校验和与许可证后再纳入。
+- **使用前提**：集群访问与 RBAC 权限（helm 的 `list/get/install/upgrade` 等需要对应 kubeconfig 和权限），离线安装 chart 时需指定本地 `--repo`（本地静态仓库或 OCI 镜像）或直接安装 `.tgz` 包。
 
 ## 双架构与兼容基线
 

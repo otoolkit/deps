@@ -65,3 +65,15 @@ bundle 根目录的 `MANIFEST.json`：
 - `deps_report NAME`：输出 `bundled|system|missing` 与版本，供 doctor 使用
 
 在 helper 落地前，各 toolbox 可以先用相同的环境变量与目录约定自行实现。
+
+## 可选组件：helm
+
+`helm` 属于可选组件，不在 `toolboxes.k8s` 的默认映射里；需要时显式指定：
+
+    build.sh --arch amd64 --components base,k8s,etcd,helm
+
+接入 k8stoolbox 时：
+
+- `doctor` 将 helm 作为可选工具，不因缺失而失败；
+- 只读/离线校验命令需要 `KUBECONFIG`，离线 chart 需另行提供本地 `.tgz` 或本地 chart 仓库；
+- 客户端查找仍遵循 `$OTOOLKIT_DEPS_DIR/bin` → toolbox deps → 配置 → 系统 `PATH`。

@@ -20,7 +20,7 @@
 | MySQL 客户端 | GPL-2.0 with FOSS Exception | 再分发前法务复核 |
 | Valkey（redis 兼容客户端） | BSD-3-Clause | 默认客户端，避免 Redis 新产品许可风险 |
 | PostgreSQL 客户端 | PostgreSQL License | 宽松 |
-| kubectl / etcdctl / promtool | Apache-2.0 | |
+| kubectl / etcdctl / promtool / helm | Apache-2.0 | helm 为可选组件 |
 | nginx | BSD-2-Clause | 可选组件 |
 | ClickHouse | Apache-2.0 | 规划中 |
 | MongoDB 工具 | 待确认 | 规划中，接入前先确认再分发许可 |

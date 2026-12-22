@@ -162,6 +162,23 @@
         "待确认"
       ],
       "notes": "规划中，再分发许可证需先确认"
+    },
+    {
+      "id": "helm",
+      "name": "Helm 客户端（可选）",
+      "status": "optional",
+      "optional": true,
+      "description": "Kubernetes 工具箱可选的 Helm CLI，用于离线/受控环境的 chart 安装与升级",
+      "binaries": [
+        "helm"
+      ],
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "notes": "官方 Go 静态二进制，无额外运行库；不默认进入 k8s 组件和默认映射，离线 chart 包/仓库资产单独管理；不内置 plugins",
+      "optional_for": [
+        "k8s"
+      ]
     }
   ],
   "toolboxes": {
@@ -226,7 +243,8 @@
       "k8s",
       "etcd",
       "prometheus",
-      "nginx"
+      "nginx",
+      "helm"
     ]
   }
 }
