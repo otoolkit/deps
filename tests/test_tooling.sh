@@ -69,4 +69,28 @@ fi
 bash "$ROOT/scripts/build.sh" --help >/dev/null || fail "build.sh --help"
 bash "$ROOT/scripts/build.sh" --list >/dev/null || fail "build.sh --list"
 
+# lock_get.py: helm 锁定信息
+[ "$(python3 "$ROOT/scripts/lock_get.py" helm amd64 version)" = "v3.22.2" ] || fail "lock_get.py helm version"
+[ "$(python3 "$ROOT/scripts/lock_get.py" helm arm64 file)" = "helm-v3.22.2-linux-arm64.tar.gz" ] || fail "lock_get.py helm file"
+
+# make_manifest.py: 用模拟 stage 生成 MANIFEST
+S="$TMP/stage"
+mkdir -p "$S/bin" "$S/licenses"
+printf '#!/bin/sh\nexit 0\n' > "$S/bin/helm"
+chmod +x "$S/bin/helm"
+python3 "$ROOT/scripts/make_manifest.py" --stage "$S" --arch arm64 --components helm 2>/dev/null || fail "make_manifest.py"
+python3 - "$S/MANIFEST.json" <<'PY' || fail "make_manifest 输出内容错误"
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+assert d["arch"] == "arm64"
+assert d["components"][0]["id"] == "helm"
+assert d["components"][0]["version"] == "v3.22.2"
+assert d["components"][0]["binaries"] == ["bin/helm"]
+PY
+S2="$TMP/stage-missing"
+mkdir -p "$S2/bin" "$S2/licenses"
+if python3 "$ROOT/scripts/make_manifest.py" --stage "$S2" --arch amd64 --components helm >/dev/null 2>&1; then
+  fail "make_manifest.py 未发现缺失二进制"
+fi
+
 printf 'tooling tests passed\n'

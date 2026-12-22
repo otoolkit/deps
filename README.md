@@ -2,8 +2,8 @@
 
 OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一版本、可校验、可离线携带的第三方 CLI 与运行库，目标支持 **Linux 双架构（amd64 / arm64）**。
 
-> 当前版本 **0.1.0（骨架）**：已建立组件清单、版本锁定清单、兼容矩阵、打包/校验工具和 CI 骨架；
-> 真实依赖二进制与组件构建配方将在后续阶段实现，本阶段不发布正式依赖包。
+> 当前版本 **0.1.0（骨架 + Helm 组件）**：组件清单、版本锁定清单、兼容矩阵、打包/校验工具和 CI 骨架已建立；
+> 可选 `helm` 组件已锁定 v3.22.2 并打通双架构构建/校验（`scripts/build/helm.sh`），其余组件构建配方待实现。
 
 ## 为什么单独建仓库
 
@@ -20,12 +20,15 @@ OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一�
 
     manifest/
       components.json     组件清单：组件内容、二进制、许可证、与工具箱的映射
-      versions.lock.json  版本锁定清单（骨架阶段未锁定具体版本）
+      versions.lock.json  版本锁定清单（helm 已锁定 v3.22.2，其余待锁定）
       compatibility.json  架构、glibc 基线、目标发行版矩阵
     scripts/
       validate.sh         清单校验统一入口
       validate_manifest.py 清单一致性校验
-      build.sh            构建入口（按组件调度 scripts/build/<component>.sh）
+      build.sh            构建入口（按组件调度 scripts/build/<component>.sh，生成 MANIFEST 并打包）
+      make_manifest.py    根据装配目录生成 bundle 的 MANIFEST.json
+      lock_get.py         读取 versions.lock.json 中的组件锁定字段
+      build/helm.sh       Helm 可选组件构建配方（下载、sha256 校验、装配）
       package.sh          将装配好的 bundle 目录打成 tar.gz 并生成 SHA256SUMS
       verify.sh           校验依赖包（校验和、MANIFEST、二进制、许可证目录）
       lib.sh              公共 Bash 函数
@@ -61,6 +64,7 @@ OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一�
 
 - **定位**：Helm 是可选组件，当前 `k8stoolbox` 的代码与命令还没有直接使用 helm，因此不进入 `base` / `k8s` 默认组合；需要时显式选择 `helm` 组件。
 - **二进制**：官方 Linux 发布包提供 `amd64` 与 `arm64`；Helm 是 Go 静态二进制，通常不依赖额外共享库，仍按统一流程校验 sha256、架构与许可证。
+- **当前状态**：已锁定 `v3.22.2`（Helm 3.x 最新维护线），`scripts/build/helm.sh` 支持双架构下载、校验与装配；已验证构建 `deps-helm-v0.1.0-linux-amd64.tar.gz` 与 `deps-helm-v0.1.0-linux-arm64.tar.gz` 并通过 `verify.sh`。Helm 4.x（如 `v4.3.3`）可后续作为可选变体。
 - **kubeconfig**：Helm 需要可用的 `KUBECONFIG` 或 `~/.kube/config`，这部分属于集群接入信息，不随依赖包分发，由现场配置或已有 kubeconfig 提供。
 - **离线 chart**：Helm CLI 本身不含 chart；离线环境还需要把 chart 包（`.tgz`）或 chart 仓库（`helm repo index` / OCI 镜像）作为单独的 chart 资产包提供，建议由交付工程或独立的 chart 资产清单管理，不混入 `deps` 二进制包。
 - **插件**：默认不打包 plugins（如 helm-diff、helm-secrets 等）；如确有需要，按插件单独锁定版本、校验和与许可证后再纳入。
@@ -103,8 +107,12 @@ OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一�
     # 运行工具链自测
     bash tests/test_tooling.sh
 
-    # 查看构建入口帮助（组件构建配方尚未实现）
+    # 查看构建入口帮助
     bash scripts/build.sh --help
+
+    # 构建 helm 可选组件（amd64 / arm64 分别执行）
+    bash scripts/build.sh --arch amd64 --components helm --output dist
+    bash scripts/build.sh --arch arm64 --components helm --output dist
 
     # 验证一个已装配好的 bundle
     bash scripts/verify.sh /path/to/otoolkit-deps-v1.0.0-linux-amd64
@@ -116,7 +124,8 @@ OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一�
 
 ## 路线
 
-1. **骨架（当前）**：清单、兼容矩阵、工具脚本、CI 骨架。
-2. **首版**：锁定版本与源码校验和，实现 `base` / `mysql` / `redis` / `pgsql` 双架构构建与离线容器冒烟测试。
-3. **扩展**：`k8s`、`etcd`、`prometheus`、可选 `nginx`；接入 ShellKit / toolbox。
-4. **计划组件**：`clickhouse`、`mongodb`，以及 SBOM 与自动更新检查。
+1. **骨架（已完成）**：清单、兼容矩阵、工具脚本、CI 骨架。
+2. **Helm 可选组件（已完成）**：锁定 v3.22.2，双架构构建与 `verify.sh` 验证。
+3. **首版**：锁定版本与源码校验和，实现 `base` / `mysql` / `redis` / `pgsql` 双架构构建与离线容器冒烟测试。
+4. **扩展**：`k8s`、`etcd`、`prometheus`、可选 `nginx`；接入 ShellKit / toolbox。
+5. **计划组件**：`clickhouse`、`mongodb`，以及 SBOM 与自动更新检查。

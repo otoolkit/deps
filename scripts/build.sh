@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 构建入口（骨架阶段：按组件调度 scripts/build/<component>.sh）。
+# 构建入口：按组件调度 scripts/build/<component>.sh，生成 MANIFEST 并打成 bundle。
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck disable=SC1091
@@ -7,15 +7,16 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 usage() {
   cat <<'EOF'
-用法: build.sh --arch amd64|arm64 [--components all|base,mysql,...] [--output DIR]
+用法: build.sh --arch amd64|arm64 [--components all|base,mysql,...|helm] [--output DIR]
       build.sh --list
       build.sh --help
 
 说明:
-  - 实际构建逻辑在 scripts/build/<component>.sh，由该脚本接收环境变量:
+  - 组件构建脚本位于 scripts/build/<component>.sh，接收环境变量:
       DEPS_ARCH    amd64 | arm64
       DEPS_STAGE   装配目录（每个组件写入 bin/ lib/ licenses/ 等）
-  - 骨架阶段尚未提供组件构建配方，未实现时会以退出码 3 明确报错。
+  - 构建完成后生成 MANIFEST.json，并调用 scripts/package.sh 打成 tar.gz。
+  - 尚未提供构建配方的组件会以退出码 3 明确报错。
 EOF
 }
 
@@ -48,6 +49,8 @@ fi
 [ -n "$ARCH" ] || { usage >&2; exit 2; }
 case "$ARCH" in amd64 | arm64) ;; *) log_error "不支持的架构: $ARCH（可选 amd64|arm64）"; exit 2 ;; esac
 [ -n "$COMPONENTS" ] || { usage >&2; exit 2; }
+need_cmd python3
+need_cmd tar
 
 if [ "$COMPONENTS" = "all" ]; then
   COMPONENTS=$(python3 - "$ROOT/manifest/components.json" <<'PY'
@@ -59,10 +62,13 @@ PY
 fi
 
 mkdir -p "$OUTPUT"
+OUTPUT="$(cd "$OUTPUT" && pwd)"
 STAGE="$OUTPUT/stage-linux-$ARCH"
+rm -rf "$STAGE"
 mkdir -p "$STAGE/bin" "$STAGE/lib" "$STAGE/licenses"
 export DEPS_ARCH="$ARCH"
 export DEPS_STAGE="$STAGE"
+REPO_VER="$(tr -d '[:space:]' < "$ROOT/VERSION")"
 
 old_ifs=$IFS
 IFS=,
@@ -72,11 +78,23 @@ for comp in $COMPONENTS; do
   script="$ROOT/scripts/build/$comp.sh"
   if [ ! -f "$script" ]; then
     log_error "组件构建脚本尚未实现: $script"
-    log_info "当前为骨架阶段，请先补齐 scripts/build/$comp.sh 与 versions.lock.json 版本锁定"
+    log_info "请先补齐 scripts/build/$comp.sh 与 versions.lock.json 版本锁定"
     exit 3
   fi
   log_info "build component: $comp (arch=$ARCH)"
   bash "$script" || { log_error "组件构建失败: $comp"; exit 1; }
 done
 IFS=$old_ifs
-log_info "构建阶段完成，装配目录: $STAGE（打包由 scripts/package.sh 负责）"
+
+python3 "$ROOT/scripts/make_manifest.py" --stage "$STAGE" --arch "$ARCH" --components "$COMPONENTS"
+
+case "$COMPONENTS" in
+  *,*) BUNDLE_NAME="otoolkit-deps-v$REPO_VER-linux-$ARCH" ;;
+  *) BUNDLE_NAME="deps-$COMPONENTS-v$REPO_VER-linux-$ARCH" ;;
+esac
+BUNDLE="$OUTPUT/$BUNDLE_NAME"
+rm -rf "$BUNDLE"
+mv "$STAGE" "$BUNDLE"
+TARBALL="$(bash "$ROOT/scripts/package.sh" "$BUNDLE" -o "$OUTPUT" 2>/dev/null)"
+log_info "bundle ready: $TARBALL"
+printf '%s\n' "$TARBALL"

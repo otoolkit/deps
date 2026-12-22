@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "status": "skeleton",
+  "status": "partial",
   "updated": "2026-12-22",
-  "note": "骨架阶段仅登记待锁定组件；首次构建前必须填入确切版本、上游源码/发布包 URL 与 sha256，并将 status 改为 locked。",
+  "note": "helm 已锁定 v3.22.2 双架构发布包；其余组件仍为 unpinned 占位，首次构建前必须填入确切版本、上游 URL 与 sha256。",
   "components": {
     "base": {
       "status": "unpinned",
@@ -149,15 +149,28 @@
       ]
     },
     "helm": {
-      "status": "unpinned",
+      "status": "locked",
       "optional": true,
+      "version": "v3.22.2",
       "items": [
         {
           "name": "helm",
-          "source": "https://github.com/helm/helm/releases",
-          "version": null,
+          "source": "https://get.helm.sh/",
+          "version": "v3.22.2",
           "license": "Apache-2.0",
-          "note": "官方双架构发布包（linux-amd64 / linux-arm64），静态 Go 二进制；锁定版本前校验官方 sha256/PGP"
+          "note": "官方 Linux 发布包，静态 Go 二进制；版本选 3.x 最新维护线（v3.22.2），Helm 4.x 可后续作为可选变体",
+          "archives": {
+            "amd64": {
+              "file": "helm-v3.22.2-linux-amd64.tar.gz",
+              "url": "https://get.helm.sh/helm-v3.22.2-linux-amd64.tar.gz",
+              "sha256": "ceb5ab7ba9f8e973a79c23fe68b5932dbf4f943cb2de0679aaf54e68794a9ffd"
+            },
+            "arm64": {
+              "file": "helm-v3.22.2-linux-arm64.tar.gz",
+              "url": "https://get.helm.sh/helm-v3.22.2-linux-arm64.tar.gz",
+              "sha256": "1206981b10ab2ec836a94c9b9041712baf465d58bf89841d57366d4e04c80e7d"
+            }
+          }
         }
       ]
     }
