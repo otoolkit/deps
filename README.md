@@ -2,9 +2,9 @@
 
 OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一版本、可校验、可离线携带的第三方 CLI 与运行库，目标支持 **Linux 双架构（amd64 / arm64）**。
 
-> 当前版本 **0.1.0（预编译组件阶段）**：组件清单、兼容矩阵、打包/校验工具和 CI 已建立；
-> 已实现双架构构建与校验的组件：`helm`（v3.22.2）、`k8s`（kubectl v1.38.0）、`etcd`（etcdctl v3.7.5）、`prometheus`（promtool v3.17.0）；
-> `base`、`mysql`、`redis`、`pgsql`、`nginx` 等源码构建配方待实现。
+> 当前版本 **0.1.0（预编译 + 源码构建组件阶段）**：组件清单、兼容矩阵、打包/校验工具和 CI 已建立；
+> 已实现双架构构建与校验的组件：`helm`（v3.22.2）、`k8s`（kubectl v1.38.0）、`etcd`（etcdctl v3.7.5）、`prometheus`（promtool v3.17.0）、`pgsql`（PostgreSQL 19.0，源码构建）、`redis`（Valkey 9.2.2，源码构建）；
+> `base`、`mysql`、`nginx` 等源码构建配方待实现。
 
 ## 为什么单独建仓库
 
@@ -29,7 +29,7 @@ OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一�
       build.sh            构建入口（按组件调度 scripts/build/<component>.sh，生成 MANIFEST 并打包）
       make_manifest.py    根据装配目录生成 bundle 的 MANIFEST.json
       lock_get.py         读取 versions.lock.json 中的组件锁定字段
-      build/helm.sh       Helm 可选组件构建配方（下载、sha256 校验、装配）
+      build/*.sh          各组件构建配方（预编译下载或源码编译 + sha256 校验 + 装配）
       package.sh          将装配好的 bundle 目录打成 tar.gz 并生成 SHA256SUMS
       verify.sh           校验依赖包（校验和、MANIFEST、二进制、许可证目录）
       lib.sh              公共 Bash 函数
@@ -64,7 +64,8 @@ OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一�
 ### 构建配方进展
 
 - 已实现（官方预编译双架构包）：`helm`、`k8s`、`etcd`、`prometheus`
-- 待实现（源码/容器构建）：`base`、`mysql`、`redis`、`pgsql`、`nginx`
+- 已实现（源码构建，CI 双架构验证）：`redis`（Valkey 9.2.2）、`pgsql`（PostgreSQL 19.0）
+- 待实现（源码/容器构建）：`base`、`mysql`、`nginx`
 - 规划中：`clickhouse`、`mongodb`
 
 ## etcd 组件说明

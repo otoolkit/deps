@@ -75,6 +75,11 @@ bash "$ROOT/scripts/build.sh" --list >/dev/null || fail "build.sh --list"
 [ "$(python3 "$ROOT/scripts/lock_get.py" k8s amd64 version)" = "v1.38.0" ] || fail "lock_get.py k8s version"
 [ "$(python3 "$ROOT/scripts/lock_get.py" etcd arm64 sha256)" = "f213bf7cad661ff125d07dae8f9453425861a214e27946eab7d71babba20b9db" ] || fail "lock_get.py etcd sha256"
 [ "$(python3 "$ROOT/scripts/lock_get.py" prometheus amd64 file)" = "prometheus-3.17.0.linux-amd64.tar.gz" ] || fail "lock_get.py prometheus file"
+[ "$(python3 "$ROOT/scripts/lock_get.py" pgsql amd64 version)" = "19.0" ] || fail "lock_get.py pgsql version"
+[ "$(python3 "$ROOT/scripts/lock_get.py" pgsql arm64 sha256)" = "a89fd70efbad6a08c7dbed8d4872e3af30170d9e5ca9dc7906523be95b4e692d" ] || fail "lock_get.py pgsql sha256"
+[ "$(python3 "$ROOT/scripts/lock_get.py" redis arm64 version)" = "9.2.2" ] || fail "lock_get.py redis version"
+[ "$(python3 "$ROOT/scripts/lock_get.py" redis amd64 file)" = "valkey-9.2.2.tar.gz" ] || fail "lock_get.py redis file"
+[ "$(python3 "$ROOT/scripts/lock_get.py" redis arm64 sha256)" = "3f9c5968701a17f16497f77396e2d1ea658c65533a455a0584d7d93fb6c072c8" ] || fail "lock_get.py redis sha256"
 
 # make_manifest.py: 用模拟 stage 生成 MANIFEST
 S="$TMP/stage"

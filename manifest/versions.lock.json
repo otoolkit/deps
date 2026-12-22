@@ -2,7 +2,7 @@
   "schema": 1,
   "status": "partial",
   "updated": "2026-12-22",
-  "note": "helm 已锁定 v3.22.2 双架构发布包；其余组件仍为 unpinned 占位，首次构建前必须填入确切版本、上游 URL 与 sha256。",
+  "note": "已锁定 helm v3.22.2、k8s kubectl v1.38.0、etcd etcdctl v3.7.5、prometheus promtool v3.17.0、pgsql PostgreSQL 19.0、redis Valkey 9.2.2；base/mysql/nginx 仍为 unpinned 占位，首次构建前必须填入确切版本、上游 URL 与 sha256。",
   "components": {
     "base": {
       "status": "unpinned",
