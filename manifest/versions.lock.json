@@ -58,14 +58,27 @@
       ]
     },
     "redis": {
-      "status": "unpinned",
+      "status": "locked",
+      "version": "9.2.2",
       "items": [
         {
           "name": "valkey",
           "source": "https://github.com/valkey-io/valkey",
-          "version": null,
+          "version": "9.2.2",
           "license": "BSD-3-Clause",
-          "note": "提供 redis-cli 兼容包装入口"
+          "note": "官方源码包，在 Linux 构建机编译 valkey-cli（MALLOC=libc、BUILD_TLS=no），并提供 redis-cli 兼容包装入口",
+          "archives": {
+            "amd64": {
+              "file": "valkey-9.2.2.tar.gz",
+              "url": "https://github.com/valkey-io/valkey/archive/refs/tags/9.2.2.tar.gz",
+              "sha256": "3f9c5968701a17f16497f77396e2d1ea658c65533a455a0584d7d93fb6c072c8"
+            },
+            "arm64": {
+              "file": "valkey-9.2.2.tar.gz",
+              "url": "https://github.com/valkey-io/valkey/archive/refs/tags/9.2.2.tar.gz",
+              "sha256": "3f9c5968701a17f16497f77396e2d1ea658c65533a455a0584d7d93fb6c072c8"
+            }
+          }
         }
       ]
     },
