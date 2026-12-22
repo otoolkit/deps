@@ -21,7 +21,7 @@ OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一�
 
     manifest/
       components.json     组件清单：组件内容、二进制、许可证、与工具箱的映射
-      versions.lock.json  版本锁定清单（helm 已锁定 v3.22.2，其余待锁定）
+      versions.lock.json  版本锁定清单（全部 active/可选组件已锁定版本、URL 与 sha256）
       compatibility.json  架构、glibc 基线、目标发行版矩阵
     scripts/
       validate.sh         清单校验统一入口
@@ -41,7 +41,7 @@ OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一�
       test_tooling.sh     工具链自测
     .github/workflows/
       ci.yml              清单与脚本检查
-      release.yml         双架构发布流水线骨架
+      release.yml         双架构构建、校验并自动发布 GitHub Release（v* tag）
 
 ## 组件清单
 
@@ -130,6 +130,9 @@ OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一�
     # 验证一个已装配好的 bundle
     bash scripts/verify.sh /path/to/otoolkit-deps-v1.0.0-linux-amd64
 
+    # 发布：推送 v* 标签会构建全组件双架构包、verify 并自动创建 GitHub Release
+    git tag v0.1.0 && git push origin v0.1.0
+
 ## 接入约定与许可证
 
 - 工具箱接入方式见 [docs/integration.md](docs/integration.md)。
@@ -138,7 +141,7 @@ OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一�
 ## 路线
 
 1. **骨架（已完成）**：清单、兼容矩阵、工具脚本、CI 骨架。
-2. **官方预编译组件（部分完成）**：已锁定并实现 `helm`（v3.22.2）、`k8s`（kubectl v1.38.0）、`etcd`（etcdctl v3.7.5）、`prometheus`（promtool v3.17.0）的双架构构建与校验。
-3. **源码构建组件（待实现）**：`base`、`mysql`、`redis`、`pgsql`、`nginx`，以及离线容器冒烟测试。
-4. **接入与发布（待实现）**：接入 ShellKit / toolbox、GitHub Release 自动发布。
+2. **官方预编译/二进制组件（已完成）**：已锁定并实现 `helm`（v3.22.2）、`k8s`（kubectl v1.38.0）、`etcd`（etcdctl v3.7.5）、`prometheus`（promtool v3.17.0）、`mysql`（MySQL 8.4.13 官方 Generic Linux 包）的双架构构建与校验。
+3. **源码构建组件（已完成）**：`base`、`redis`（Valkey 9.2.2）、`pgsql`（PostgreSQL 19.0）、`nginx`（1.30.9 可选）双架构构建与校验；离线容器冒烟测试待后续。
+4. **接入与发布（部分完成）**：GitHub Release 自动发布已实现（`v*` tag）；各 toolbox 接入 ShellKit 依赖查找待实现。
 5. **计划组件**：`clickhouse`、`mongodb`，以及 SBOM 与自动更新检查。
