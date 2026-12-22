@@ -96,14 +96,14 @@
       "name": "etcd 客户端",
       "status": "active",
       "optional": false,
-      "description": "etcdctl 客户端（K8s 备份与 etcd 工具箱共用）",
+      "description": "etcd 工具箱所需 etcdctl 客户端（k8stoolbox 需要 etcd 能力时可配合安装 etcd 工具箱）",
       "binaries": [
         "etcdctl"
       ],
       "licenses": [
         "Apache-2.0"
       ],
-      "notes": ""
+      "notes": "归属 toolboxes.etcd；k8stoolbox 默认映射为 base+k8s，需要 etcd 备份/巡检时通过 etcd 工具箱使用"
     },
     {
       "id": "prometheus",
@@ -187,8 +187,7 @@
     ],
     "k8s": [
       "base",
-      "k8s",
-      "etcd"
+      "k8s"
     ],
     "vm": [
       "base"

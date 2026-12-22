@@ -66,11 +66,23 @@ bundle 根目录的 `MANIFEST.json`：
 
 在 helper 落地前，各 toolbox 可以先用相同的环境变量与目录约定自行实现。
 
+## 可选组件：etcd（k8stoolbox 委托 etcd 工具箱）
+
+`toolboxes.k8s` 默认映射为 `base + k8s`；`etcdctl` 归属 etcd 工具箱（`toolboxes.etcd` = `base + etcd`）。
+k8stoolbox 通过 `use_toolbox etcd` 按需调用 etcd 工具箱的 `etcd_*` API，未安装 etcd 工具箱时跳过 etcd 部分并提示，
+其余 Kubernetes 功能不受影响。如果需要在同一离线包中为 k8stoolbox 所在机器准备 etcdctl，可显式指定：
+
+    build.sh --arch amd64 --components base,k8s,etcd
+
+etcd 工具箱自身的依赖包：
+
+    build.sh --arch amd64 --components base,etcd
+
 ## 可选组件：helm
 
 `helm` 属于可选组件，不在 `toolboxes.k8s` 的默认映射里；需要时显式指定：
 
-    build.sh --arch amd64 --components base,k8s,etcd,helm
+    build.sh --arch amd64 --components base,k8s,helm
 
 接入 k8stoolbox 时：
 

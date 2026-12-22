@@ -53,7 +53,7 @@ OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一�
 | `pgsql` | active | psql、pg_dump、pg_restore、pg_basebackup | pgsql |
 | `k8s` | active | kubectl | k8s |
 | `helm` | optional | helm（仅需要 Helm 发布管理时） | k8s（可选） |
-| `etcd` | active | etcdctl | k8s、etcd |
+| `etcd` | active | etcdctl | etcd（k8s 需要 etcd 能力时配合 etcd 工具箱） |
 | `prometheus` | active | promtool | prometheus |
 | `nginx` | optional | nginx（仅配置校验场景） | nginx（可选） |
 | `clickhouse` | planned | clickhouse-client | clickhouse |
@@ -66,6 +66,12 @@ OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一�
 - 已实现（官方预编译双架构包）：`helm`、`k8s`、`etcd`、`prometheus`
 - 待实现（源码/容器构建）：`base`、`mysql`、`redis`、`pgsql`、`nginx`
 - 规划中：`clickhouse`、`mongodb`
+
+## etcd 组件说明
+
+- **归属**：`etcdctl` 属于独立的 etcd 工具箱（`toolboxes.etcd` = `base + etcd`），k8stoolbox 只保留 Kubernetes 编排层。
+- **k8s 默认映射**：`toolboxes.k8s` 为 `base + k8s`，不再默认带 `etcd`；k8stoolbox 在备份/恢复/升级预检/空间分析中按需 `use_toolbox etcd`，未安装 etcd 工具箱时跳过 etcd 部分并提示，其余功能照常可用。
+- **按需组合**：确实需要在同一离线包装备 etcdctl（或给 k8stoolbox 同机准备 etcd 工具箱）时，可显式选择 `etcd` 组件，例如 `--components base,k8s,etcd`；etcd 工具箱本身的依赖包使用 `--components base,etcd`。
 
 ## Helm 组件说明
 
