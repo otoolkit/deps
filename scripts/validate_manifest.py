@@ -66,6 +66,21 @@ def main():
         if not isinstance(items, list) or not items:
             errors.append("versions.lock.json: 组件 %s 缺少 items" % cid)
 
+    for cid, lc in lock_comps.items():
+        if lc.get("status") == "locked":
+            items = lc.get("items", [])
+            if not lc.get("version"):
+                errors.append("versions.lock.json: 已锁定组件 %s 缺少 version" % cid)
+            for item in items:
+                archives = item.get("archives") or {}
+                for arch in ("amd64", "arm64"):
+                    if arch not in archives:
+                        errors.append("versions.lock.json: 组件 %s 缺少 %s 架构锁定" % (cid, arch))
+                        continue
+                    for field in ("file", "url", "sha256"):
+                        if not archives[arch].get(field):
+                            errors.append("versions.lock.json: 组件 %s %s 缺少字段 %s" % (cid, arch, field))
+
     arches = [a.get("id") for a in compat.get("arches", [])]
     for want in ("amd64", "arm64"):
         if want not in arches:

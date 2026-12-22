@@ -2,8 +2,9 @@
 
 OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一版本、可校验、可离线携带的第三方 CLI 与运行库，目标支持 **Linux 双架构（amd64 / arm64）**。
 
-> 当前版本 **0.1.0（骨架 + Helm 组件）**：组件清单、版本锁定清单、兼容矩阵、打包/校验工具和 CI 骨架已建立；
-> 可选 `helm` 组件已锁定 v3.22.2 并打通双架构构建/校验（`scripts/build/helm.sh`），其余组件构建配方待实现。
+> 当前版本 **0.1.0（预编译组件阶段）**：组件清单、兼容矩阵、打包/校验工具和 CI 已建立；
+> 已实现双架构构建与校验的组件：`helm`（v3.22.2）、`k8s`（kubectl v1.38.0）、`etcd`（etcdctl v3.7.5）、`prometheus`（promtool v3.17.0）；
+> `base`、`mysql`、`redis`、`pgsql`、`nginx` 等源码构建配方待实现。
 
 ## 为什么单独建仓库
 
@@ -59,6 +60,12 @@ OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一�
 | `mongodb` | planned | mongosh、mongodump、mongorestore | mongodb |
 
 完整数据见 [manifest/components.json](manifest/components.json)。
+
+### 构建配方进展
+
+- 已实现（官方预编译双架构包）：`helm`、`k8s`、`etcd`、`prometheus`
+- 待实现（源码/容器构建）：`base`、`mysql`、`redis`、`pgsql`、`nginx`
+- 规划中：`clickhouse`、`mongodb`
 
 ## Helm 组件说明
 
@@ -125,7 +132,7 @@ OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一�
 ## 路线
 
 1. **骨架（已完成）**：清单、兼容矩阵、工具脚本、CI 骨架。
-2. **Helm 可选组件（已完成）**：锁定 v3.22.2，双架构构建与 `verify.sh` 验证。
-3. **首版**：锁定版本与源码校验和，实现 `base` / `mysql` / `redis` / `pgsql` 双架构构建与离线容器冒烟测试。
-4. **扩展**：`k8s`、`etcd`、`prometheus`、可选 `nginx`；接入 ShellKit / toolbox。
+2. **官方预编译组件（部分完成）**：已锁定并实现 `helm`（v3.22.2）、`k8s`（kubectl v1.38.0）、`etcd`（etcdctl v3.7.5）、`prometheus`（promtool v3.17.0）的双架构构建与校验。
+3. **源码构建组件（待实现）**：`base`、`mysql`、`redis`、`pgsql`、`nginx`，以及离线容器冒烟测试。
+4. **接入与发布（待实现）**：接入 ShellKit / toolbox、GitHub Release 自动发布。
 5. **计划组件**：`clickhouse`、`mongodb`，以及 SBOM 与自动更新检查。

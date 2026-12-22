@@ -72,6 +72,9 @@ bash "$ROOT/scripts/build.sh" --list >/dev/null || fail "build.sh --list"
 # lock_get.py: helm 锁定信息
 [ "$(python3 "$ROOT/scripts/lock_get.py" helm amd64 version)" = "v3.22.2" ] || fail "lock_get.py helm version"
 [ "$(python3 "$ROOT/scripts/lock_get.py" helm arm64 file)" = "helm-v3.22.2-linux-arm64.tar.gz" ] || fail "lock_get.py helm file"
+[ "$(python3 "$ROOT/scripts/lock_get.py" k8s amd64 version)" = "v1.38.0" ] || fail "lock_get.py k8s version"
+[ "$(python3 "$ROOT/scripts/lock_get.py" etcd arm64 sha256)" = "f213bf7cad661ff125d07dae8f9453425861a214e27946eab7d71babba20b9db" ] || fail "lock_get.py etcd sha256"
+[ "$(python3 "$ROOT/scripts/lock_get.py" prometheus amd64 file)" = "prometheus-3.17.0.linux-amd64.tar.gz" ] || fail "lock_get.py prometheus file"
 
 # make_manifest.py: 用模拟 stage 生成 MANIFEST
 S="$TMP/stage"

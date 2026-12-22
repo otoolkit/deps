@@ -81,36 +81,77 @@
       ]
     },
     "k8s": {
-      "status": "unpinned",
+      "status": "locked",
+      "version": "v1.38.0",
       "items": [
         {
           "name": "kubectl",
-          "source": "https://github.com/kubernetes/kubernetes",
-          "version": null,
-          "license": "Apache-2.0"
+          "source": "https://dl.k8s.io/release/",
+          "version": "v1.38.0",
+          "license": "Apache-2.0",
+          "note": "官方 static 可执行文件；使用 dl.k8s.io 的 sha256 校验",
+          "archives": {
+            "amd64": {
+              "file": "kubectl",
+              "url": "https://dl.k8s.io/release/v1.38.0/bin/linux/amd64/kubectl",
+              "sha256": "1926169e7cc6b4db41157ea544fb523ef2bf610602d2685839e5628fea9c6cdd"
+            },
+            "arm64": {
+              "file": "kubectl",
+              "url": "https://dl.k8s.io/release/v1.38.0/bin/linux/arm64/kubectl",
+              "sha256": "221b7e17e75568a6b65f8c73e8c2db5392784c0083328b83e9c80e603817eee0"
+            }
+          }
         }
       ]
     },
     "etcd": {
-      "status": "unpinned",
+      "status": "locked",
+      "version": "v3.7.5",
       "items": [
         {
-          "name": "etcd",
-          "source": "https://github.com/etcd-io/etcd",
-          "version": null,
-          "license": "Apache-2.0"
+          "name": "etcdctl",
+          "source": "https://github.com/etcd-io/etcd/releases",
+          "version": "v3.7.5",
+          "license": "Apache-2.0",
+          "note": "官方发布 tar.gz 中仅提取 etcdctl；校验值来自发布 SHA256SUMS",
+          "archives": {
+            "amd64": {
+              "file": "etcd-v3.7.5-linux-amd64.tar.gz",
+              "url": "https://github.com/etcd-io/etcd/releases/download/v3.7.5/etcd-v3.7.5-linux-amd64.tar.gz",
+              "sha256": "c94423a71b2fd7ce4f291968ae7d7bc76194ee16b99d2d8a83001f25f64712b4"
+            },
+            "arm64": {
+              "file": "etcd-v3.7.5-linux-arm64.tar.gz",
+              "url": "https://github.com/etcd-io/etcd/releases/download/v3.7.5/etcd-v3.7.5-linux-arm64.tar.gz",
+              "sha256": "f213bf7cad661ff125d07dae8f9453425861a214e27946eab7d71babba20b9db"
+            }
+          }
         }
       ]
     },
     "prometheus": {
-      "status": "unpinned",
+      "status": "locked",
+      "version": "v3.17.0",
       "items": [
         {
-          "name": "prometheus",
-          "source": "https://github.com/prometheus/prometheus",
-          "version": null,
+          "name": "promtool",
+          "source": "https://github.com/prometheus/prometheus/releases",
+          "version": "v3.17.0",
           "license": "Apache-2.0",
-          "note": "仅提取 promtool"
+          "note": "官方发布 tar.gz 中仅提取 promtool；校验值来自发布 sha256sums.txt",
+          "archives": {
+            "amd64": {
+              "file": "prometheus-3.17.0.linux-amd64.tar.gz",
+              "url": "https://github.com/prometheus/prometheus/releases/download/v3.17.0/prometheus-3.17.0.linux-amd64.tar.gz",
+              "sha256": "9a73a05033c76ccec9dba2285eabdd897d347186908fa79417356f915fdb9427"
+            },
+            "arm64": {
+              "file": "prometheus-3.17.0.linux-arm64.tar.gz",
+              "url": "https://github.com/prometheus/prometheus/releases/download/v3.17.0/prometheus-3.17.0.linux-arm64.tar.gz",
+              "sha256": "149efa3659ecb9b656f49ed1c3f6527e5d069730a0f7f54e072afa8f2377ae04"
+            }
+          }
         }
       ]
     },
