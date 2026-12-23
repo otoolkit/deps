@@ -2,6 +2,10 @@
 
 OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一版本、可校验、可离线携带的第三方 CLI 与运行库，目标支持 **Linux 双架构（amd64 / arm64）**。
 
+> 家族入口：[OToolkit 工具箱矩阵](https://otoolkit.github.io/toolboxes/) · 人工使用：[离线使用指南](https://otoolkit.github.io/usage/) · 可选 AI：[AI 使用指南](https://otoolkit.github.io/ai-guide/) / [llms.txt](https://otoolkit.github.io/llms.txt) · 所属组织：[OToolkit](https://github.com/otoolkit)
+>
+> 离线、无 AI 也能使用：预构建依赖包完全离线消费，不依赖任何 AI / 模型 / API Key；只有重新构建依赖包时才需要联网下载源码/二进制并校验 sha256。脚本入口见 `scripts/`，AI / 自动化参考见 [docs/llms.txt](docs/llms.txt)。
+
 > 当前版本 **0.1.0（全组件构建配方阶段）**：组件清单、兼容矩阵、打包/校验工具和 CI 已建立；
 > 已实现双架构构建与校验的组件：`base`（jq/curl/openssl/tar/gzip/xz/zstd/unzip，源码构建+官方 jq 二进制）、`mysql`（MySQL 8.4.13 官方 Generic Linux 包）、`redis`（Valkey 9.2.2，源码构建）、`pgsql`（PostgreSQL 19.0，源码构建）、`k8s`（kubectl v1.38.0）、`etcd`（etcdctl v3.7.5）、`prometheus`（promtool v3.17.0）、`helm`（v3.22.2，可选）、`nginx`（1.30.9，源码构建，可选）；
 > 仅剩规划中的 `clickhouse`、`mongodb`。
@@ -35,6 +39,7 @@ OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一�
       lib.sh              公共 Bash 函数
     docs/
       integration.md      与各 toolbox / ShellKit 的接入约定
+      llms.txt            离线 AI / 自动化参考（组件、脚本、约束）
     licenses/
       README.md           许可证策略与组件许可矩阵
     tests/
@@ -132,6 +137,13 @@ OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一�
 
     # 发布：推送 v* 标签会构建全组件双架构包、verify 并自动创建 GitHub Release
     git tag v0.1.0 && git push origin v0.1.0
+
+## 给 AI / 自动化用
+
+- 离线参考：[docs/llms.txt](docs/llms.txt)（站点总览：<https://otoolkit.github.io/llms.txt>）
+- 机器可读清单：`manifest/components.json`、`manifest/versions.lock.json`、`manifest/compatibility.json`
+- 人工 / 无 AI 使用同样完整：直接运行 `scripts/` 下脚本并按 [docs/integration.md](docs/integration.md) 消费预构建包，不需要任何 AI 服务
+- 约束：工具脚本需要 Bash、Python 3、tar 与 sha256 工具；构建需联网下载并校验 sha256，消费预构建包完全离线
 
 ## 接入约定与许可证
 
