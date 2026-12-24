@@ -37,12 +37,12 @@ jobs:
           COMPONENTS: ${{ github.event.inputs.components || 'base,mysql,redis,pgsql,k8s,etcd,prometheus,helm,nginx' }}
         run: |
           docker run --rm \
-            -e ARCH="${ARCH}" -e COMPONENTS="${COMPONENTS}" \
+            -e ARCH="${ARCH}" -e COMPONENTS="${COMPONENTS}" -e FORCE_UNSAFE_CONFIGURE=1 \
             -v "$PWD:/src" -w /src \
             rockylinux:8 bash -c '
               set -euo pipefail
               dnf install -y --setopt=install_weak_deps=False \
-                bash tar gzip bzip2 xz zstd curl findutils gawk sed which bison flex \
+                bash tar gzip bzip2 xz zstd curl findutils diffutils gawk sed which bison flex \
                 make gcc perl python3 pcre2-devel zlib-devel openssl-devel ca-certificates file >/dev/null
               bash scripts/build.sh --arch "${ARCH}" --components "${COMPONENTS}" --output dist
             '
