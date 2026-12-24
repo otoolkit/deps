@@ -47,7 +47,7 @@ PY
 fi
 
 [ -n "$ARCH" ] || { usage >&2; exit 2; }
-case "$ARCH" in amd64 | arm64) ;; *) log_error "不支持的架构: $ARCH（可选 amd64|arm64）"; exit 2 ;; esac
+case "$ARCH" in amd64 | arm64) ;; *) log_error "不支持的架构: ${ARCH}（可选 amd64|arm64）"; exit 2 ;; esac
 [ -n "$COMPONENTS" ] || { usage >&2; exit 2; }
 need_cmd python3
 need_cmd tar
