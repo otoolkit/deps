@@ -42,7 +42,7 @@ jobs:
             rockylinux:8 bash -c '
               set -euo pipefail
               dnf install -y --setopt=install_weak_deps=False \
-                bash coreutils tar gzip bzip2 xz zstd curl findutils gawk sed \
+                bash tar gzip bzip2 xz zstd curl findutils gawk sed \
                 make gcc perl python3 pcre2-devel zlib-devel openssl-devel ca-certificates file >/dev/null
               bash scripts/build.sh --arch "${ARCH}" --components "${COMPONENTS}" --output dist
             '
