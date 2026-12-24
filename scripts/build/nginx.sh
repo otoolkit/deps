@@ -45,8 +45,28 @@ log_info "configure + build nginx (pcre2/zlib/openssl dev headers required, jobs
 
 BIN="$SRC/objs/nginx"
 [ -f "$BIN" ] || die "构建产物缺失: $BIN"
-mkdir -p "$DEPS_STAGE/bin" "$DEPS_STAGE/licenses"
-cp "$BIN" "$DEPS_STAGE/bin/nginx"
+"$BIN" -v >/dev/null 2>&1 || die "nginx 构建产物无法运行"
+mkdir -p "$DEPS_STAGE/bin" "$DEPS_STAGE/libexec" "$DEPS_STAGE/lib/nginx" "$DEPS_STAGE/licenses"
+cp "$BIN" "$DEPS_STAGE/libexec/nginx"
+chmod 755 "$DEPS_STAGE/libexec/nginx"
+# 打包非 glibc 运行库（OpenSSL/pcre2/zlib 等），避免目标机 OpenSSL 版本差异
+ldd "$BIN" 2>/dev/null | awk '{ for (i = 1; i <= NF; i++) if ($i ~ /^\//) print $i }' | sort -u | while IFS= read -r __lib; do
+  [ -f "$__lib" ] || continue
+  __base=${__lib##*/}
+  case "$__base" in
+    libc.so* | libm.so* | libpthread.so* | libdl.so* | librt.so* | libresolv.so* | ld-linux* | linux-vdso*) continue ;;
+  esac
+  cp -L "$__lib" "$DEPS_STAGE/lib/nginx/$__base"
+done
+cat > "$DEPS_STAGE/bin/nginx" <<'SH'
+#!/bin/sh
+D="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+if [ -d "$D/lib/nginx" ]; then
+  LD_LIBRARY_PATH="$D/lib/nginx${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  export LD_LIBRARY_PATH
+fi
+exec "$D/libexec/nginx" "$@"
+SH
 chmod 755 "$DEPS_STAGE/bin/nginx"
 if [ -f "$SRC/LICENSE" ]; then
   cp "$SRC/LICENSE" "$DEPS_STAGE/licenses/nginx-LICENSE"

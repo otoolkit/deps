@@ -35,7 +35,18 @@ jobs:
         env:
           ARCH: ${{ matrix.arch }}
           COMPONENTS: ${{ github.event.inputs.components || 'base,mysql,redis,pgsql,k8s,etcd,prometheus,helm,nginx' }}
-        run: bash scripts/build.sh --arch "${ARCH}" --components "${COMPONENTS}" --output dist
+        run: |
+          docker run --rm \
+            -e ARCH="${ARCH}" -e COMPONENTS="${COMPONENTS}" \
+            -v "$PWD:/src" -w /src \
+            rockylinux:8 bash -c '
+              set -euo pipefail
+              dnf install -y --setopt=install_weak_deps=False \
+                bash coreutils tar gzip bzip2 xz zstd curl findutils gawk sed \
+                make gcc perl python3 pcre2-devel zlib-devel openssl-devel ca-certificates file >/dev/null
+              bash scripts/build.sh --arch "${ARCH}" --components "${COMPONENTS}" --output dist
+            '
+          sudo chown -R "$(id -u):$(id -g)" dist || true
       - name: Verify artifacts
         run: |
           for f in dist/*.tar.gz; do
