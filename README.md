@@ -71,6 +71,7 @@ OToolkit 家族的**离线第三方依赖仓库**：为各工具箱提供统一�
 - 已实现（官方预编译/二进制包）：`helm`、`k8s`、`etcd`、`prometheus`、`mysql`（MySQL 8.4.13 官方 Generic Linux 包）
 - 已实现（源码构建，CI 双架构验证）：`base`、`redis`（Valkey 9.2.2）、`pgsql`（PostgreSQL 19.0）、`nginx`（1.30.9，可选）
 - 规划中：`clickhouse`、`mongodb`
+- 兼容基线：构建在 `rockylinux:8`（glibc 2.28）容器内执行，确保源码构建产物在 glibc 2.28 目标发行版可运行；`nginx` 通过 wrapper 加载随包 OpenSSL/pcre2/zlib 动态库，避免目标机 OpenSSL 版本差异。
 
 ## etcd 组件说明
 
